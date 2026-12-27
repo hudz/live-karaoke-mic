@@ -13,7 +13,7 @@
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 
 namespace {
-constexpr int32_t kRingCapacity = 16384; // mono float frames, power of two
+constexpr int32_t kRingCapacity = 2048; // 42.7 ms at 48 kHz; bound queued audio
 constexpr int32_t kRingMask = kRingCapacity - 1;
 
 class AudioEngine final : public oboe::AudioStreamDataCallback,
@@ -71,7 +71,7 @@ public:
 
         const int32_t inputBurst = mInputStream->getFramesPerBurst();
         const int32_t outputBurst = mOutputStream->getFramesPerBurst();
-        mOutputStream->setBufferSizeInFrames(std::max(1, outputBurst * 2));
+        mOutputStream->setBufferSizeInFrames(std::max(1, outputBurst));
 
         result = mInputStream->requestStart();
         if (result != oboe::Result::OK) {
